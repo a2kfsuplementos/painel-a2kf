@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+<meta charset="UTF-8">
+<title>Painel A2KF PRO</title>
+
+<style>
+body {
+  margin: 0;
+  font-family: 'Segoe UI', sans-serif;
+  background: #000;
+  color: #fff;
+}
+
+/* LOGIN */
+#loginScreen {
+  position: fixed;
+  width: 100%;
+  height: 100%;
+  background: #000;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  flex-direction: column;
+}
+
+.login-box {
+  background: #050505;
+  padding: 30px;
+  border-radius: 16px;
+  border: 1px solid #FFD10430;
+  text-align: center;
+  box-shadow: 0 0 30px rgba(255,209,4,0.2);
+}
+
+.login-box img {
+  width: 140px;
+  margin-bottom: 20px;
+}
+
+.login-box input {
+  display: block;
+  width: 100%;
+  margin: 10px 0;
+  padding: 10px;
+  border-radius: 8px;
+  border: 1px solid #FFD104;
+  background: #000;
+  color: #FFD104;
+}
+
+.login-box button {
+  width: 100%;
+  padding: 10px;
+  background: #FFD104;
+  border: none;
+  border-radius: 8px;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+/* HEADER */
+header {
+  padding: 15px 20px;
+  background: #000;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-bottom: 2px solid #FFD104;
+}
+
+.logo {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.logo img {
+  height: 35px;
+}
+
+.logo span {
+  color: #FFD104;
+  font-weight: bold;
+}
+
+.logout {
+  background: transparent;
+  border: 1px solid #FFD104;
+  color: #FFD104;
+  padding: 6px 10px;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+/* BUSCA */
+.search {
+  padding: 8px;
+  border-radius: 8px;
+  border: 1px solid #FFD104;
+  background: #000;
+  color: #FFD104;
+}
+
+/* CONTAINER */
+.container {
+  padding: 20px;
+}
+
+.section h2 {
+  color: #FFD104;
+  border-left: 4px solid #FFD104;
+  padding-left: 10px;
+}
+
+/* GRID */
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+  gap: 15px;
+}
+
+/* CARD */
+.card {
+  background: #050505;
+  padding: 20px;
+  border-radius: 14px;
+  text-align: center;
+  cursor: pointer;
+  position: relative;
+  border: 1px solid rgba(255,209,4,0.2);
+  transition: 0.2s;
+}
+
+.card:hover {
+  transform: scale(1.05);
+  background: #FFD104;
+  color: #000;
+  box-shadow: 0 0 25px rgba(255,209,4,0.8);
+}
+
+.star {
+  position: absolute;
+  top: 8px;
+  right: 10px;
+  cursor: pointer;
+}
+</style>
+
+</head>
+
+<body>
+
+<!-- LOGIN -->
+<div id="loginScreen">
+  <div class="login-box">
+    <img src="logo.png">
+    <input id="user" placeholder="Usuário">
+    <input id="pass" type="password" placeholder="Senha">
+    <button onclick="login()">Entrar</button>
+  </div>
+</div>
+
+<!-- APP -->
+<div id="app" style="display:none;">
+
+<header>
+  <div class="logo">
+    <img src="logo.png">
+    <span>A2KF PRO</span>
+  </div>
+
+  <div>
+    <input class="search" placeholder="Buscar..." onkeyup="filtrar(this.value)">
+    <button class="logout" onclick="logout()">Sair</button>
+  </div>
+</header>
+
+<div class="container" id="painel"></div>
+
+</div>
+
+<script>
+
+// CONFIG LOGIN
+const USER = "a2kf";
+const PASS = "1234";
+const SESSION_TIME = 60 * 60 * 1000; // 1h
+
+function login() {
+  const u = user.value;
+  const p = pass.value;
+
+  if (u === USER && p === PASS) {
+    localStorage.setItem("session", Date.now());
+    startApp();
+  } else {
+    alert("Login inválido");
+  }
+}
+
+function logout() {
+  localStorage.removeItem("session");
+  location.reload();
+}
+
+function checkSession() {
+  const session = localStorage.getItem("session");
+  if (!session) return false;
+
+  return (Date.now() - session) < SESSION_TIME;
+}
+
+function startApp() {
+  document.getElementById("loginScreen").style.display = "none";
+  document.getElementById("app").style.display = "block";
+  render();
+}
+
+// LINKS
+const links = [
+  {nome:"Minha Loja", url:"https://a2kfsuplementos.com.br", cat:"Loja"},
+  {nome:"Yampi", url:"https://app.yampi.com.br/home", cat:"Loja"},
+  {nome:"Fabuloso Admin", url:"https://www.fabulososhop.com.br/adminlogin", cat:"Loja"},
+
+  {nome:"NitroNews", url:"https://novo.nitronews.com.br/login", cat:"Marketing"},
+  {nome:"Google Merchant", url:"https://merchants.google.com", cat:"Marketing"},
+
+  {nome:"Botpress", url:"https://app.botpress.cloud", cat:"Automação"},
+  {nome:"N8N", url:"https://n8n.cloud", cat:"Automação"},
+  {nome:"Sheetgo", url:"https://app.sheetgo.com", cat:"Automação"},
+
+  {nome:"Webmail", url:"https://mail.umbler.com", cat:"Comunicação"},
+
+  {nome:"Instagram", url:"https://www.instagram.com/", cat:"Redes"},
+  {nome:"Facebook", url:"https://www.facebook.com/", cat:"Redes"}
+];
+
+// RENDER
+function render(filtro="") {
+  const painel = document.getElementById("painel");
+  painel.innerHTML = "";
+
+  const fav = JSON.parse(localStorage.getItem("fav")) || [];
+
+  if (fav.length) {
+    criarSecao("⭐ Favoritos", links.filter(l => fav.includes(l.nome)));
+  }
+
+  const cats = [...new Set(links.map(l => l.cat))];
+
+  cats.forEach(cat => {
+    const filtrados = links.filter(l =>
+      l.cat === cat &&
+      l.nome.toLowerCase().includes(filtro.toLowerCase())
+    );
+
+    if (filtrados.length) criarSecao(cat, filtrados);
+  });
+
+  function criarSecao(nome, lista) {
+    const sec = document.createElement("div");
+    sec.className = "section";
+
+    sec.innerHTML = `<h2>${nome}</h2>`;
+
+    const grid = document.createElement("div");
+    grid.className = "grid";
+
+    lista.forEach(link => {
+      grid.appendChild(criarCard(link));
+    });
+
+    sec.appendChild(grid);
+    painel.appendChild(sec);
+  }
+}
+
+function criarCard(link) {
+  const fav = JSON.parse(localStorage.getItem("fav")) || [];
+
+  const card = document.createElement("div");
+  card.className = "card";
+
+  card.onclick = () => window.open(link.url, "_blank");
+
+  card.innerHTML = `
+    <div class="star" onclick="toggleFav(event, '${link.nome}')">
+      ${fav.includes(link.nome) ? "⭐" : "☆"}
+    </div>
+    ${link.nome}
+  `;
+
+  return card;
+}
+
+function toggleFav(e, nome) {
+  e.stopPropagation();
+
+  let fav = JSON.parse(localStorage.getItem("fav")) || [];
+
+  fav.includes(nome)
+    ? fav = fav.filter(f => f !== nome)
+    : fav.push(nome);
+
+  localStorage.setItem("fav", JSON.stringify(fav));
+  render();
+}
+
+function filtrar(v) {
+  render(v);
+}
+
+// INIT
+if (checkSession()) {
+  startApp();
+}
+
+</script>
+<!-- MONITOR ONLINE -->
+<div style="position:fixed; bottom:20px; right:20px; background:#000; border:1px solid #FFD104; padding:10px 15px; border-radius:10px; color:#FFD104; font-weight:bold;">
+👁️ Online: <span id="onlineCount">0</span>
+</div>
+
+<!-- FIREBASE -->
+<script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-app.js"></script>
+<script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-database.js"></script>
+
+<script>
+const firebaseConfig = {
+  apiKey: "AIzaSyCFIBH5ihREko73pCVx9icFZdK9yVVVooU",
+  authDomain: "a2kf-monitor.firebaseapp.com",
+  databaseURL: "https://a2kf-monitor-default-rtdb.firebaseio.com",
+  projectId: "a2kf-monitor",
+  storageBucket: "a2kf-monitor.firebasestorage.app",
+  messagingSenderId: "779805441758",
+  appId: "1:779805441758:web:5c20af89b2943a58a44c4f"
+};
+
+firebase.initializeApp(firebaseConfig);
+
+const db = firebase.database();
+const onlineRef = db.ref("online");
+
+// cria usuário único
+const userRef = onlineRef.push();
+
+// marca como online
+userRef.set(true);
+
+// remove quando sair
+userRef.onDisconnect().remove();
+
+// contador em tempo real
+onlineRef.on("value", snapshot => {
+  document.getElementById("onlineCount").innerText = snapshot.numChildren();
+});
+</script>
+
+</body>
+</html>

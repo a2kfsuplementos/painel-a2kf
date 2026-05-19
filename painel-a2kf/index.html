@@ -317,46 +317,5 @@ if (checkSession()) {
   startApp();
 }
 
-</script>
-<!-- MONITOR ONLINE -->
-<div style="position:fixed; bottom:20px; right:20px; background:#000; border:1px solid #FFD104; padding:10px 15px; border-radius:10px; color:#FFD104; font-weight:bold;">
-👁️ Online: <span id="onlineCount">0</span>
-</div>
-
-<!-- FIREBASE -->
-<script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-app.js"></script>
-<script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-database.js"></script>
-
-<script>
-const firebaseConfig = {
-  apiKey: "AIzaSyCFIBH5ihREko73pCVx9icFZdK9yVVVooU",
-  authDomain: "a2kf-monitor.firebaseapp.com",
-  databaseURL: "https://a2kf-monitor-default-rtdb.firebaseio.com",
-  projectId: "a2kf-monitor",
-  storageBucket: "a2kf-monitor.firebasestorage.app",
-  messagingSenderId: "779805441758",
-  appId: "1:779805441758:web:5c20af89b2943a58a44c4f"
-};
-
-firebase.initializeApp(firebaseConfig);
-
-const db = firebase.database();
-const onlineRef = db.ref("online");
-
-// cria usuário único
-const userRef = onlineRef.push();
-
-// marca como online
-userRef.set(true);
-
-// remove quando sair
-userRef.onDisconnect().remove();
-
-// contador em tempo real
-onlineRef.on("value", snapshot => {
-  document.getElementById("onlineCount").innerText = snapshot.numChildren();
-});
-</script>
-
 </body>
 </html>
